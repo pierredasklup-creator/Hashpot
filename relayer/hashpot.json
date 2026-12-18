@@ -1,0 +1,1903 @@
+{
+  "address": "GSbbo7RHSVpzZudjNy5TVEqnpRrqJ7ngyTrd3R8xidWu",
+  "metadata": {
+    "name": "hashpot",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "HASHPOT: a Solana jackpot drawn by Bitcoin block hashes"
+  },
+  "instructions": [
+    {
+      "name": "buy_tickets",
+      "docs": [
+        "Buy `count` tickets. Each purchase is one \"entry\" holding a contiguous",
+        "ticket range, so a draw is O(1) no matter how many tickets exist."
+      ],
+      "discriminator": [
+        48,
+        16,
+        122,
+        137,
+        24,
+        214,
+        198,
+        58
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "relay",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  108,
+                  97,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.target_height",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round"
+              },
+              {
+                "kind": "account",
+                "path": "round.entries",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "count",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "claim",
+      "docs": [
+        "Pay the winner. Permissionless: anyone can crank it, money only goes",
+        "to the wallet that bought the winning ticket."
+      ],
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.target_height",
+                "account": "Round"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry"
+        },
+        {
+          "name": "buyer",
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_entry",
+      "docs": [
+        "Close a settled, non-winning (or already paid) entry and get its rent back."
+      ],
+      "discriminator": [
+        132,
+        26,
+        202,
+        145,
+        190,
+        37,
+        114,
+        67
+      ],
+      "accounts": [
+        {
+          "name": "round",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.target_height",
+                "account": "Round"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true
+        },
+        {
+          "name": "buyer",
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "draw",
+      "docs": [
+        "Anyone can call once block H has `confirmations` on the relay.",
+        "winning ticket = blockhash(H) mod tickets."
+      ],
+      "discriminator": [
+        61,
+        40,
+        62,
+        184,
+        31,
+        176,
+        24,
+        130
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "relay",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  108,
+                  97,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.target_height",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "treasury",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  97,
+                  115,
+                  117,
+                  114,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "burn_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  114,
+                  110
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rollover",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  111,
+                  118,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "expire",
+      "docs": [
+        "Safety valve: if a round was never drawn before its block fell out of",
+        "the relay's memory, open refunds."
+      ],
+      "discriminator": [
+        243,
+        83,
+        205,
+        58,
+        57,
+        201,
+        247,
+        146
+      ],
+      "accounts": [
+        {
+          "name": "relay",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  108,
+                  97,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.target_height",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rollover",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  111,
+                  118,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize",
+      "docs": [
+        "One-time setup. The relay starts from a trusted checkpoint header",
+        "(pick a block that is already deeply buried)."
+      ],
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "relay",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  108,
+                  97,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "treasury",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  97,
+                  115,
+                  117,
+                  114,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "burn_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  114,
+                  110
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rollover",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  111,
+                  118,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "p",
+          "type": {
+            "defined": {
+              "name": "InitParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "open_round",
+      "docs": [
+        "Open a round that will be decided by Bitcoin block `target_height`.",
+        "One round per height, so a single block never decides two pots."
+      ],
+      "discriminator": [
+        66,
+        235,
+        123,
+        240,
+        8,
+        35,
+        185,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "opener",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "relay",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  108,
+                  97,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rollover",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  108,
+                  111,
+                  118,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "target_height"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "target_height",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "refund",
+      "docs": [
+        "Get your money back from an expired round (closes the entry too)."
+      ],
+      "discriminator": [
+        2,
+        96,
+        183,
+        251,
+        63,
+        208,
+        46,
+        46
+      ],
+      "accounts": [
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.target_height",
+                "account": "Round"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true
+        },
+        {
+          "name": "buyer",
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "submit_headers",
+      "docs": [
+        "Relay Bitcoin headers. Extends the tip, or switches to a heavier",
+        "competing branch (reorg) that forks from a block we still remember."
+      ],
+      "discriminator": [
+        151,
+        116,
+        247,
+        16,
+        199,
+        207,
+        48,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "relayer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "relay",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  108,
+                  97,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "treasury",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  101,
+                  97,
+                  115,
+                  117,
+                  114,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "relayer_stats",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  108,
+                  97,
+                  121,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "relayer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "headers",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                80
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "sweep",
+      "docs": [
+        "Admin moves SOL out of the burn vault (for $HASH buyback-and-burn)",
+        "or the treasury. Rollover funds can only ever seed future rounds."
+      ],
+      "discriminator": [
+        40,
+        23,
+        234,
+        175,
+        14,
+        61,
+        154,
+        177
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "docs": [
+            "Treasury or burn vault only (rollover can't be swept)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_config",
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "p",
+          "type": {
+            "defined": {
+              "name": "ConfigUpdate"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Entry",
+      "discriminator": [
+        63,
+        18,
+        152,
+        113,
+        215,
+        246,
+        221,
+        250
+      ]
+    },
+    {
+      "name": "Relay",
+      "discriminator": [
+        68,
+        174,
+        62,
+        107,
+        120,
+        176,
+        134,
+        128
+      ]
+    },
+    {
+      "name": "RelayerStats",
+      "discriminator": [
+        63,
+        44,
+        63,
+        72,
+        107,
+        133,
+        75,
+        196
+      ]
+    },
+    {
+      "name": "Round",
+      "discriminator": [
+        87,
+        127,
+        165,
+        51,
+        73,
+        78,
+        116,
+        174
+      ]
+    },
+    {
+      "name": "Vault",
+      "discriminator": [
+        211,
+        8,
+        232,
+        43,
+        2,
+        152,
+        117,
+        119
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "HeadersAccepted",
+      "discriminator": [
+        11,
+        93,
+        101,
+        147,
+        45,
+        55,
+        133,
+        179
+      ]
+    },
+    {
+      "name": "RoundDrawn",
+      "discriminator": [
+        147,
+        89,
+        5,
+        223,
+        177,
+        229,
+        18,
+        87
+      ]
+    },
+    {
+      "name": "RoundOpened",
+      "discriminator": [
+        99,
+        173,
+        228,
+        72,
+        142,
+        57,
+        109,
+        178
+      ]
+    },
+    {
+      "name": "TicketsBought",
+      "discriminator": [
+        204,
+        103,
+        221,
+        60,
+        70,
+        142,
+        88,
+        233
+      ]
+    },
+    {
+      "name": "WinnerPaid",
+      "discriminator": [
+        249,
+        7,
+        9,
+        105,
+        29,
+        200,
+        82,
+        110
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "BadConfig",
+      "msg": "Invalid configuration"
+    },
+    {
+      "code": 6001,
+      "name": "BadSplit",
+      "msg": "Fee split must add up to 100%"
+    },
+    {
+      "code": 6002,
+      "name": "BadHeaderCount",
+      "msg": "Submit between 1 and 10 headers"
+    },
+    {
+      "code": 6003,
+      "name": "BadPrevHash",
+      "msg": "Header does not link to its parent"
+    },
+    {
+      "code": 6004,
+      "name": "BadBits",
+      "msg": "Wrong difficulty bits for this height"
+    },
+    {
+      "code": 6005,
+      "name": "BadTarget",
+      "msg": "Invalid difficulty target"
+    },
+    {
+      "code": 6006,
+      "name": "InsufficientWork",
+      "msg": "Block hash does not meet the proof-of-work target"
+    },
+    {
+      "code": 6007,
+      "name": "TimeTooOld",
+      "msg": "Header timestamp is not after the median of the last 11 blocks"
+    },
+    {
+      "code": 6008,
+      "name": "TimeTooNew",
+      "msg": "Header timestamp is too far in the future"
+    },
+    {
+      "code": 6009,
+      "name": "UnknownParent",
+      "msg": "Parent block is not known to the relay"
+    },
+    {
+      "code": 6010,
+      "name": "NotHeavier",
+      "msg": "Competing branch has less total work"
+    },
+    {
+      "code": 6011,
+      "name": "RelayCorrupt",
+      "msg": "Relay storage is inconsistent"
+    },
+    {
+      "code": 6012,
+      "name": "Paused",
+      "msg": "HASHPOT is paused"
+    },
+    {
+      "code": 6013,
+      "name": "RelayStale",
+      "msg": "Relay is stale: no recent Bitcoin block relayed, sales paused"
+    },
+    {
+      "code": 6014,
+      "name": "TooLate",
+      "msg": "Target block is too close: sales would already be closed"
+    },
+    {
+      "code": 6015,
+      "name": "TooFarAhead",
+      "msg": "Target block is too far ahead"
+    },
+    {
+      "code": 6016,
+      "name": "BadTicketCount",
+      "msg": "Ticket count must be positive"
+    },
+    {
+      "code": 6017,
+      "name": "RoundNotOpen",
+      "msg": "Round is not open"
+    },
+    {
+      "code": 6018,
+      "name": "SalesClosed",
+      "msg": "Ticket sales for this round are closed"
+    },
+    {
+      "code": 6019,
+      "name": "SoldOut",
+      "msg": "Round is sold out: the pot is at its safety cap"
+    },
+    {
+      "code": 6020,
+      "name": "MathOverflow",
+      "msg": "Math overflow"
+    },
+    {
+      "code": 6021,
+      "name": "NotEnoughConfirmations",
+      "msg": "Target block does not have enough confirmations yet"
+    },
+    {
+      "code": 6022,
+      "name": "HashUnavailable",
+      "msg": "Target block hash is not in the relay"
+    },
+    {
+      "code": 6023,
+      "name": "NotDrawn",
+      "msg": "Round has not been drawn"
+    },
+    {
+      "code": 6024,
+      "name": "NotWinner",
+      "msg": "This entry does not hold the winning ticket"
+    },
+    {
+      "code": 6025,
+      "name": "NotExpired",
+      "msg": "Round has not expired"
+    },
+    {
+      "code": 6026,
+      "name": "NotRefunding",
+      "msg": "Round is not refunding"
+    },
+    {
+      "code": 6027,
+      "name": "EntryStillLive",
+      "msg": "Entry still holds an unpaid winning ticket or the round is live"
+    },
+    {
+      "code": 6028,
+      "name": "InsufficientFunds",
+      "msg": "Not enough spare lamports"
+    },
+    {
+      "code": 6029,
+      "name": "BadVault",
+      "msg": "Only the treasury or burn vault can be swept"
+    }
+  ],
+  "types": [
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "ticket_price",
+            "type": "u64"
+          },
+          {
+            "name": "max_pot",
+            "type": "u64"
+          },
+          {
+            "name": "seed_max",
+            "type": "u64"
+          },
+          {
+            "name": "sales_close_blocks",
+            "type": "u32"
+          },
+          {
+            "name": "confirmations",
+            "type": "u32"
+          },
+          {
+            "name": "max_sale_secs",
+            "type": "i64"
+          },
+          {
+            "name": "max_tip_age_secs",
+            "type": "i64"
+          },
+          {
+            "name": "winner_bps",
+            "type": "u16"
+          },
+          {
+            "name": "burn_bps",
+            "type": "u16"
+          },
+          {
+            "name": "rollover_bps",
+            "type": "u16"
+          },
+          {
+            "name": "treasury_bps",
+            "type": "u16"
+          },
+          {
+            "name": "relayer_tip",
+            "type": "u64"
+          },
+          {
+            "name": "draw_tip",
+            "type": "u64"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "rounds_opened",
+            "type": "u64"
+          },
+          {
+            "name": "total_paid",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigUpdate",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ticket_price",
+            "type": "u64"
+          },
+          {
+            "name": "max_pot",
+            "type": "u64"
+          },
+          {
+            "name": "seed_max",
+            "type": "u64"
+          },
+          {
+            "name": "sales_close_blocks",
+            "type": "u32"
+          },
+          {
+            "name": "max_sale_secs",
+            "type": "i64"
+          },
+          {
+            "name": "max_tip_age_secs",
+            "type": "i64"
+          },
+          {
+            "name": "winner_bps",
+            "type": "u16"
+          },
+          {
+            "name": "burn_bps",
+            "type": "u16"
+          },
+          {
+            "name": "rollover_bps",
+            "type": "u16"
+          },
+          {
+            "name": "treasury_bps",
+            "type": "u16"
+          },
+          {
+            "name": "relayer_tip",
+            "type": "u64"
+          },
+          {
+            "name": "draw_tip",
+            "type": "u64"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Entry",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "first_ticket",
+            "type": "u64"
+          },
+          {
+            "name": "count",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "HeadersAccepted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "relayer",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_tip_height",
+            "type": "u32"
+          },
+          {
+            "name": "new_tip_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "count",
+            "type": "u32"
+          },
+          {
+            "name": "reorg",
+            "type": "bool"
+          },
+          {
+            "name": "tip_paid",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InitParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ticket_price",
+            "type": "u64"
+          },
+          {
+            "name": "max_pot",
+            "type": "u64"
+          },
+          {
+            "name": "seed_max",
+            "type": "u64"
+          },
+          {
+            "name": "sales_close_blocks",
+            "type": "u32"
+          },
+          {
+            "name": "confirmations",
+            "type": "u32"
+          },
+          {
+            "name": "max_sale_secs",
+            "type": "i64"
+          },
+          {
+            "name": "max_tip_age_secs",
+            "type": "i64"
+          },
+          {
+            "name": "winner_bps",
+            "type": "u16"
+          },
+          {
+            "name": "burn_bps",
+            "type": "u16"
+          },
+          {
+            "name": "rollover_bps",
+            "type": "u16"
+          },
+          {
+            "name": "treasury_bps",
+            "type": "u16"
+          },
+          {
+            "name": "relayer_tip",
+            "type": "u64"
+          },
+          {
+            "name": "draw_tip",
+            "type": "u64"
+          },
+          {
+            "name": "checkpoint_header",
+            "type": {
+              "array": [
+                "u8",
+                80
+              ]
+            }
+          },
+          {
+            "name": "checkpoint_height",
+            "type": "u32"
+          },
+          {
+            "name": "checkpoint_period_start",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Relay",
+      "docs": [
+        "The Bitcoin light client. Zero-copy so ~9 KB isn't deserialized every call."
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tip_height",
+            "type": "u32"
+          },
+          {
+            "name": "checkpoint_height",
+            "type": "u32"
+          },
+          {
+            "name": "headers_accepted",
+            "type": "u64"
+          },
+          {
+            "name": "last_update_ts",
+            "type": "i64"
+          },
+          {
+            "name": "reorgs",
+            "type": "u64"
+          },
+          {
+            "name": "blocks",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "StoredBlock"
+                  }
+                },
+                144
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "RelayerStats",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "relayer",
+            "type": "pubkey"
+          },
+          {
+            "name": "headers",
+            "type": "u64"
+          },
+          {
+            "name": "tips_earned",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Round",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target_height",
+            "type": "u32"
+          },
+          {
+            "name": "opened_at",
+            "type": "i64"
+          },
+          {
+            "name": "sales_close_ts",
+            "type": "i64"
+          },
+          {
+            "name": "ticket_price",
+            "type": "u64"
+          },
+          {
+            "name": "max_pot",
+            "type": "u64"
+          },
+          {
+            "name": "tickets",
+            "type": "u64"
+          },
+          {
+            "name": "entries",
+            "type": "u32"
+          },
+          {
+            "name": "seed",
+            "type": "u64"
+          },
+          {
+            "name": "pot",
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "winning_ticket",
+            "type": "u64"
+          },
+          {
+            "name": "block_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundDrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target_height",
+            "type": "u32"
+          },
+          {
+            "name": "block_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "tickets",
+            "type": "u64"
+          },
+          {
+            "name": "winning_ticket",
+            "type": "u64"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundOpened",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target_height",
+            "type": "u32"
+          },
+          {
+            "name": "seed",
+            "type": "u64"
+          },
+          {
+            "name": "ticket_price",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StoredBlock",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "chainwork",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "height",
+            "type": "u32"
+          },
+          {
+            "name": "time",
+            "type": "u32"
+          },
+          {
+            "name": "bits",
+            "type": "u32"
+          },
+          {
+            "name": "period_start",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TicketsBought",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target_height",
+            "type": "u32"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "first_ticket",
+            "type": "u64"
+          },
+          {
+            "name": "count",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vault",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WinnerPaid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "target_height",
+            "type": "u32"
+          },
+          {
+            "name": "winner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

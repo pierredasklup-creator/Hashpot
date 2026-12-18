@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HASHPOT</title>
+<meta name="claude:search" content="HASHPOT is a demo website for a Solana jackpot whose winner is picked by a Bitcoin block hash. Visitors watch a Bitcoin block fall into a giant slot machine, buy simulated tickets in a live demo round, and verify a real Bitcoin header step by step from double SHA-256 to the winning ticket. Dark cinematic page in Bitcoin orange, gold and Solana frost, like a crypto lottery or provably fair raffle landing page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A Solana jackpot whose winner is picked by Bitcoin itself. Every Bitcoin block's hash draws the winner, so nobody, not even us, can rig it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --night:#07060a;--night2:#0e0c13;--night3:#16131d;--line:#2a2533;
+  --ink:#f4efe6;--dim:#a8a1b3;--mute:#6f687b;
+  --btc:#f7931a;--gold:#ffc94d;--frost:#8fd0ff;--win:#ffe08a;--bad:#ff6b5b;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --sans:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --gut:max(5vw,16px,env(safe-area-inset-left,0px));
+  --gutr:max(5vw,16px,env(safe-area-inset-right,0px));
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--night)}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--frost)}
+h1,h2,h3{font-family:var(--disp);font-weight:900;line-height:1.02;margin:0;letter-spacing:.005em}
+h2{font-size:clamp(36px,5.4vw,64px);text-transform:uppercase}
+h3{font-size:24px;text-transform:uppercase;font-weight:800}
+p{margin:0 0 1em}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(56px,8vw,112px);padding-left:var(--gut);padding-right:var(--gutr);position:relative}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--dim);max-width:62ch}
+.kicker{color:var(--btc);font-weight:700;font-size:15px;margin-bottom:12px}
+.btn{appearance:none;border:0;cursor:pointer;font:700 16px/1 var(--sans);padding:0 22px;min-height:48px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--frost);outline-offset:3px}
+.btn-hot{background:linear-gradient(135deg,var(--btc),var(--gold));color:#1a0f00;box-shadow:0 8px 30px -8px rgba(247,147,26,.7)}
+.btn-hot:hover{transform:translateY(-2px);box-shadow:0 14px 40px -10px rgba(247,147,26,.9)}
+.btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--frost);color:var(--frost)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--night3);color:var(--dim);box-shadow:inset 0 0 0 1px var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--btc);box-shadow:0 0 12px var(--btc);flex:none}
+.sample{font-size:13px;color:var(--mute);margin-top:14px}
+.sample b{color:var(--dim);font-weight:600}
+
+/* demo banner + nav */
+.demo-bar{background:repeating-linear-gradient(-45deg,#1b1408 0 14px,#221906 14px 28px);color:var(--gold);font-size:13px;font-weight:600;text-align:center;padding:8px var(--gutr) 8px var(--gut);padding-top:calc(8px + env(safe-area-inset-top,0px))}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(7,6,10,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px var(--gutr) 10px var(--gut)}
+nav.top .wrap{display:flex;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font:900 26px/1 var(--disp);letter-spacing:.04em;color:var(--ink);text-decoration:none}
+.logo svg{width:30px;height:30px;flex:none}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;padding:10px 10px;border-radius:8px;white-space:nowrap}
+.links a:hover{color:var(--ink);background:var(--night3)}
+#walletBtn{min-height:42px;font-size:14px;padding:0 16px;flex:none}
+@media(max-width:860px){.links{display:none}#walletBtn{margin-left:auto}}
+
+/* hero */
+.hero{padding-top:clamp(36px,6vw,80px);padding-bottom:clamp(48px,6vw,88px);background:
+ radial-gradient(900px 520px at 78% 30%,rgba(247,147,26,.16),transparent 60%),
+ radial-gradient(700px 500px at 10% 90%,rgba(143,208,255,.09),transparent 60%),var(--night);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(46px,6.2vw,92px);overflow-wrap:break-word;text-transform:uppercase;line-height:.9}
+.hero h1 .g{background:linear-gradient(100deg,var(--btc),var(--gold) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lede{margin:22px 0 28px;color:#cfc8d9}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:36px;max-width:520px}
+.hero-stats div{border-left:2px solid var(--line);padding-left:12px}
+.hero-stats b{display:block;font:800 30px/1 var(--disp);color:var(--ink)}
+.hero-stats span{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* the machine */
+.machine{position:relative;border-radius:28px;padding:0 18px 20px;background:linear-gradient(180deg,#1b1720,#0d0b11 60%);box-shadow:0 0 0 1px #3a3343,0 40px 90px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)}
+.mouth{position:relative;height:clamp(170px,22vw,230px);margin:0 -18px;border-radius:28px 28px 0 0;overflow:hidden;background:radial-gradient(60% 90% at 50% 100%,rgba(247,147,26,.22),transparent 70%)}
+#heroGL{position:absolute;inset:0;width:100%;height:100%;display:block}
+.slot{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:62%;height:12px;border-radius:12px 12px 0 0;background:#000;box-shadow:0 -1px 0 #4a4252,0 0 30px rgba(247,147,26,.5)}
+.cssblock{position:absolute;left:50%;top:0;width:86px;height:86px;margin-left:-43px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--btc) 55%,#a85800);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 10px 40px rgba(247,147,26,.6);display:none;align-items:center;justify-content:center;font:800 13px/1.1 var(--mono);color:#2a1500;text-align:center}
+.no-gl .cssblock{display:flex}
+.mouth-label{position:absolute;left:16px;top:14px;display:flex;gap:8px;align-items:center;font:600 12px/1 var(--mono);color:var(--dim)}
+.screen{border-radius:16px;background:#050407;box-shadow:inset 0 0 0 1px #2c2633,inset 0 10px 40px rgba(0,0,0,.8);padding:14px}
+.screen-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 12px/1.3 var(--mono);color:var(--mute);margin-bottom:10px}
+.screen-head b{color:var(--gold);font-weight:700}
+.reels{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.reel{aspect-ratio:3/4;border-radius:5px;display:flex;align-items:center;justify-content:center;font:700 clamp(12px,1.55vw,19px)/1 var(--mono);color:#5b5366;background:linear-gradient(180deg,#141118,#0b090e 50%,#141118);box-shadow:inset 0 0 0 1px #221d28;overflow:hidden}
+.reel.spin{color:var(--frost);text-shadow:0 0 8px rgba(143,208,255,.6)}
+.reel.zero{color:#4c4556}
+.reel.lock{color:var(--gold);text-shadow:0 0 10px rgba(255,201,77,.55)}
+.reel.lock.zero{color:#8a6a2c;text-shadow:none}
+.mod{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin:14px 0 6px;font:600 14px/1.2 var(--mono);color:var(--dim);min-height:24px;text-align:center}
+.mod b{color:var(--ink)}
+.mod .eq{color:var(--btc);font-weight:800}
+.ticket{position:relative;margin-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;border-radius:14px;overflow:hidden;background:linear-gradient(110deg,#ffd36b,#f7931a);color:#1d1000;transform-origin:50% 0;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+.ticket.off{opacity:.25;transform:scaleY(.6)}
+.ticket::before,.ticket::after{content:"";position:absolute;left:96px;width:18px;height:18px;border-radius:50%;background:#0d0b11;margin-left:-9px}
+.ticket::before{top:-9px}.ticket::after{bottom:-9px}
+.stub{width:96px;padding:12px 10px;border-right:2px dashed rgba(29,16,0,.35);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.stub small{font:700 10px/1 var(--sans);opacity:.7}
+.stub b{font:900 30px/1 var(--disp)}
+.tmain{padding:12px 16px}
+.tmain .t1{font:900 22px/1 var(--disp);text-transform:uppercase}
+.tmain .t2{font:600 13px/1.4 var(--mono);overflow-wrap:anywhere;margin-top:4px}
+
+/* round panel */
+.round{background:linear-gradient(180deg,var(--night),var(--night2))}
+.round-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:36px}
+@media(max-width:960px){.round-grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--night3);border-radius:22px;padding:clamp(18px,2.4vw,28px);box-shadow:inset 0 0 0 1px var(--line)}
+.r-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:flex-start}
+.r-title{font:900 clamp(30px,3.6vw,44px)/1 var(--disp);text-transform:uppercase}
+.r-title span{color:var(--btc)}
+.status{font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;background:rgba(143,208,255,.12);color:var(--frost)}
+.status.closed{background:rgba(255,201,77,.14);color:var(--gold)}
+.status.draw{background:rgba(247,147,26,.2);color:var(--btc)}
+.track{margin:26px 0 8px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+.pip{height:44px;border-radius:8px;background:#100e14;box-shadow:inset 0 0 0 1px var(--line);position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:600 10px/1 var(--mono);color:var(--mute);transition:background .4s}
+.pip.mined{background:linear-gradient(180deg,#3a2408,#2a1a06);box-shadow:inset 0 0 0 1px #6b4310;color:var(--gold)}
+.pip.target{box-shadow:inset 0 0 0 2px var(--btc)}
+.pip.target.mined{background:linear-gradient(180deg,var(--btc),#a85a00);color:#1a0f00}
+.pip.close{box-shadow:inset 0 0 0 1px var(--frost)}
+.pip .tag{position:absolute;top:6px;left:0;right:0;text-align:center;font:700 9px/1 var(--sans);color:inherit;opacity:.9}
+@media(max-width:600px){.pip .tag{display:none}.pip{height:34px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--dim)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.big3 div{background:#100e14;border-radius:14px;padding:14px}
+.big3 small{display:block;color:var(--mute);font-size:13px}
+.big3 b{font:800 clamp(26px,3vw,36px)/1.1 var(--disp)}
+.big3 .pot b{color:var(--gold)}
+@media(max-width:520px){.big3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.big3 .pot{grid-column:1/-1}}
+.capbar{margin-top:18px}
+.capbar .bar{height:10px;border-radius:10px;background:#100e14;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.capbar .fill{height:100%;background:linear-gradient(90deg,var(--btc),var(--gold));width:0;transition:width .6s}
+.capbar .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim);margin-top:6px;flex-wrap:wrap}
+.buy h3{margin-bottom:6px}
+.qty{display:flex;align-items:center;gap:8px;margin:18px 0 12px}
+.qty button{width:48px;height:48px;border-radius:14px;border:0;background:#100e14;color:var(--ink);font:700 22px/1 var(--sans);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.qty button:hover{box-shadow:inset 0 0 0 1px var(--frost)}
+.qty input{width:100%;flex:1;height:48px;border-radius:14px;border:0;background:#100e14;color:var(--ink);font:800 24px/1 var(--disp);text-align:center;box-shadow:inset 0 0 0 1px var(--line)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.presets button{flex:1;min-height:44px;border-radius:12px;border:0;background:#100e14;color:var(--dim);font:600 14px/1 var(--sans);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.presets button:hover{color:var(--ink)}
+.cost{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.cost b{font:800 30px/1 var(--disp);color:var(--gold)}
+.buy .btn{width:100%}
+.odds{font-size:14px;color:var(--dim);margin-top:12px}
+.mine{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.mine ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:150px;overflow:auto}
+.mine li{display:flex;justify-content:space-between;gap:8px;font:500 13px/1.4 var(--mono);background:#100e14;border-radius:10px;padding:8px 10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);background:var(--ink);color:#120c00;font-weight:700;padding:14px 20px;border-radius:14px;z-index:90;max-width:calc(100vw - 32px);transition:transform .35s cubic-bezier(.2,1.2,.4,1);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.toast.on{transform:translate(-50%,0)}
+.demo-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:13px;color:var(--mute)}
+.demo-ctl .btn{min-height:44px;font-size:14px}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:40px;counter-reset:s}
+@media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--night3);border-radius:20px;padding:22px;box-shadow:inset 0 0 0 1px var(--line);position:relative;overflow:hidden}
+.step svg{width:64px;height:64px;margin-bottom:12px}
+.step h3{font-size:22px;margin-bottom:8px}
+.step p{color:var(--dim);font-size:15px;margin:0}
+.step .n{position:absolute;right:16px;top:8px;font:900 64px/1 var(--disp);color:rgba(255,255,255,.04)}
+
+/* verifier */
+.verify{background:radial-gradient(800px 400px at 90% 0%,rgba(143,208,255,.08),transparent 60%),var(--night2)}
+.vctl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;margin-top:30px;align-items:end}
+@media(max-width:760px){.vctl{grid-template-columns:minmax(0,1fr)}}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--dim)}
+select,input[type=number]{width:100%;min-height:48px;border-radius:12px;border:0;background:var(--night3);color:var(--ink);font:600 16px/1 var(--sans);padding:0 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.vsteps{display:grid;gap:14px;margin-top:24px}
+.vs{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;background:var(--night3);border-radius:18px;padding:18px;box-shadow:inset 0 0 0 1px var(--line);opacity:.35;transition:opacity .4s,box-shadow .4s}
+.vs.on{opacity:1}
+.vs.ok{box-shadow:inset 0 0 0 1px rgba(255,201,77,.45)}
+.vs .num{width:52px;height:52px;border-radius:14px;background:#100e14;display:flex;align-items:center;justify-content:center;font:900 26px/1 var(--disp);color:var(--mute)}
+.vs.ok .num{background:linear-gradient(135deg,var(--gold),var(--btc));color:#1a0f00}
+.vs h3{font-size:22px;margin-bottom:4px}
+.vs p{color:var(--dim);font-size:15px;margin:0 0 10px}
+.hexbox{font:500 clamp(12px,1.3vw,14px)/1.7 var(--mono);background:#07060a;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere;word-break:break-all;box-shadow:inset 0 0 0 1px var(--line)}
+.f-v{color:#c9a3ff}.f-p{color:var(--frost)}.f-m{color:#7fe0c4}.f-t{color:#ff9fb2}.f-b{color:var(--btc)}.f-n{color:var(--gold)}
+.fields{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px;color:var(--dim)}
+.fields span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:currentColor;vertical-align:0}
+.fields em{font-style:normal;color:var(--dim)}
+.check{display:inline-flex;gap:8px;align-items:center;font-weight:700;color:var(--gold);margin-top:10px}
+.math{font:600 clamp(14px,1.6vw,17px)/1.6 var(--mono);overflow-wrap:anywhere}
+.math .w{font:900 clamp(34px,5vw,56px)/1 var(--disp);color:var(--gold);display:block;margin-top:6px}
+
+/* rigged */
+.rig{background:var(--night)}
+.rig-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:36px}
+@media(max-width:900px){.rig-grid{grid-template-columns:minmax(0,1fr)}}
+.ineq{font:900 clamp(34px,5vw,60px)/1 var(--disp);margin:8px 0 18px}
+.ineq .a{color:var(--frost)}.ineq .b{color:var(--btc)}
+.sl{display:grid;gap:6px;margin-bottom:16px}
+.sl .row{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);gap:10px}
+.sl .row b{color:var(--ink);font-family:var(--mono)}
+input[type=range]{width:100%;accent-color:var(--btc);height:28px}
+.vs-bars{display:grid;gap:12px;margin:18px 0}
+.vbar small{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim);margin-bottom:4px;flex-wrap:wrap}
+.vbar small b{color:var(--ink);font-family:var(--mono)}
+.vbar .bar{height:30px;border-radius:8px;background:#100e14;overflow:hidden}
+.vbar .bar i{display:block;height:100%;border-radius:8px;transition:width .4s}
+.verdict{font:800 26px/1.1 var(--disp);text-transform:uppercase;padding:16px 18px;border-radius:14px;background:rgba(143,208,255,.1);color:var(--frost)}
+.verdict.bad{background:rgba(255,107,91,.12);color:var(--bad)}
+.attacks{display:grid;gap:12px;margin-top:28px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.attacks{grid-template-columns:minmax(0,1fr)}}
+.attacks div{background:var(--night3);border-radius:16px;padding:18px;box-shadow:inset 0 0 0 1px var(--line)}
+.attacks h3{font-size:20px;margin-bottom:6px}
+.attacks p{color:var(--dim);font-size:15px;margin:0}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;margin-top:28px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);background:var(--night3)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.mono{font-family:var(--mono);font-size:13px}
+tr:last-child td{border-bottom:0}
+td .you{color:var(--gold);font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
+.lb-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lb-row:last-child{border-bottom:0}
+.lb-row .rk{font:900 22px/1 var(--disp);color:var(--mute)}
+.lb-row:first-child .rk{color:var(--gold)}
+.lb-row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-row .nm small{display:block;font:500 12px/1.3 var(--mono);color:var(--mute)}
+.lb-row .hb{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--frost),#4f9fd6);margin-top:6px}
+.lb-row .tip{font:600 13px/1.3 var(--mono);color:var(--frost);text-align:right}
+pre{background:#050407;border-radius:14px;padding:16px;font:500 13px/1.6 var(--mono);color:#d8d2e2;overflow-x:auto;box-shadow:inset 0 0 0 1px var(--line);margin:14px 0 0}
+
+/* token */
+.token{background:linear-gradient(180deg,var(--night2),var(--night))}
+.split{display:flex;height:64px;border-radius:16px;overflow:hidden;margin:28px 0 12px}
+.split div{display:flex;align-items:center;justify-content:center;font:800 18px/1 var(--disp);color:#140b00;overflow:hidden;white-space:nowrap}
+.split-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.split-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.split-legend div{border-top:3px solid;padding-top:10px}
+.split-legend b{font:800 28px/1 var(--disp);display:block}
+.split-legend p{font-size:14px;color:var(--dim);margin:6px 0 0}
+.tok-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:40px}
+@media(max-width:900px){.tok-grid{grid-template-columns:minmax(0,1fr)}}
+.alloc{display:grid;gap:10px;margin-top:14px}
+.alloc .r{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px}
+.alloc .r .bar{height:12px;border-radius:6px;background:#100e14;overflow:hidden;margin-top:5px}
+.alloc .r .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--btc),var(--gold))}
+.alloc .r b{font:800 22px/1 var(--disp);text-align:right}
+.alloc .r small{color:var(--mute)}
+ul.ticks{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+ul.ticks li{padding-left:26px;position:relative;color:#d4cede;font-size:15px}
+ul.ticks li::before{content:"";position:absolute;left:2px;top:7px;width:12px;height:12px;border-radius:3px;background:linear-gradient(135deg,var(--gold),var(--btc));transform:rotate(45deg)}
+ul.risk li::before{background:var(--bad)}
+
+/* faq + roadmap */
+details{background:var(--night3);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+summary{cursor:pointer;list-style:none;padding:18px 52px 18px 20px;font-weight:700;font-size:17px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font:800 26px/1 var(--disp);color:var(--btc)}
+details[open] summary::after{content:"–"}
+details .a{padding:0 20px 18px;color:var(--dim)}
+.faq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;margin-top:32px;align-items:start}
+@media(max-width:860px){.faq-grid{grid-template-columns:minmax(0,1fr)}}
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:36px}
+@media(max-width:1000px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.road{grid-template-columns:minmax(0,1fr)}}
+.ph{background:var(--night3);border-radius:18px;padding:20px;box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.ph.now{box-shadow:inset 0 0 0 2px var(--btc)}
+.ph small{font:700 13px/1 var(--mono);color:var(--btc)}
+.ph h3{font-size:22px;margin:8px 0 10px}
+.ph ul{margin:0;padding-left:18px;color:var(--dim);font-size:14px;display:grid;gap:6px}
+.ph .badge{position:absolute;right:14px;top:14px;font-size:12px;font-weight:700;background:var(--btc);color:#1a0f00;padding:4px 10px;border-radius:999px}
+
+footer{background:#040306;border-top:1px solid var(--line);padding:48px var(--gutr) calc(48px + env(safe-area-inset-bottom,0px)) var(--gut);color:var(--mute);font-size:14px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
+@media(max-width:800px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+footer .legal{border-left:3px solid var(--bad);padding-left:16px;color:#bdb6c7}
+footer .legal b{color:var(--ink)}
+.age{display:inline-flex;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;font:900 18px/1 var(--disp);border:2px solid var(--bad);color:var(--bad);margin-bottom:10px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="demo-bar">Demo preview. Every round, wallet, balance and number below is sample data. No real money moves. The “Watch the draw” section uses real Bitcoin blocks.</div>
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="HASHPOT home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc94d"/><stop offset="1" stop-color="#f7931a"/></linearGradient></defs><rect x="4" y="4" width="24" height="24" rx="6" fill="url(#lg)" transform="rotate(45 16 16)"/><circle cx="16" cy="16" r="2.6" fill="#1a0f00"/><circle cx="11" cy="16" r="1.8" fill="#1a0f00"/><circle cx="21" cy="16" r="1.8" fill="#1a0f00"/></svg>
+      HASHPOT
+    </a>
+    <div class="links">
+      <a href="#play">Play</a><a href="#how">How it works</a><a href="#verify">Watch the draw</a><a href="#rigged">Can it be rigged?</a><a href="#token">$HASH</a><a href="#faq">FAQ</a><a href="#roadmap">Roadmap</a>
+    </div>
+    <button class="btn btn-ghost" id="walletBtn" type="button">Connect wallet</button>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>The world’s most expensive <span class="g">dice roll.</span></h1>
+      <p class="lede">A Solana jackpot whose winner is picked by Bitcoin itself. Every Bitcoin block’s hash draws the winner, so trillions of dollars of mining power roll the dice and nobody, not even us, can rig it.</p>
+      <div class="ctas">
+        <a class="btn btn-hot" href="#play">Buy tickets · 0.01 SOL</a>
+        <a class="btn btn-ghost" href="#verify">Check a real draw</a>
+      </div>
+      <div class="hero-stats">
+        <div><b id="hsTip">975,412</b><span>Bitcoin height</span></div>
+        <div><b id="hsPot">0 SOL</b><span>live pot</span></div>
+        <div><b id="hsNext">6</b><span>blocks to the draw</span></div>
+      </div>
+      <p class="sample">Sample heights and pots. Demo clock: one Bitcoin block every 30 seconds instead of 10 minutes.</p>
+    </div>
+
+    <div class="machine" aria-label="Animated draw machine">
+      <div class="mouth" id="mouth">
+        <canvas id="heroGL" aria-hidden="true"></canvas>
+        <div class="cssblock" id="cssBlock" aria-hidden="true">BLOCK<br><span id="cssBlockH">975,411</span></div>
+        <div class="mouth-label"><span class="dot"></span><span id="mouthLabel">Waiting for block…</span></div>
+        <div class="slot"></div>
+      </div>
+      <div class="screen">
+        <div class="screen-head"><span>BLOCK <b id="scrH">—</b> · HASH</span><span id="scrState">double SHA-256</span></div>
+        <div class="reels" id="reels"></div>
+        <div class="mod" id="modLine"><span>hash</span><span class="eq">mod</span><b id="modN">—</b><span>tickets</span><span class="eq">=</span><b id="modW">—</b></div>
+        <div class="ticket off" id="ticket">
+          <div class="stub"><small>TICKET</small><b id="tkNum">#—</b></div>
+          <div class="tmain"><div class="t1" id="tkT1">Winner drawn by Bitcoin</div><div class="t2" id="tkT2">waiting for the next draw</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band round" id="play">
+  <div class="wrap">
+    <div class="kicker">Live round · demo</div>
+    <h2>One block decides it.</h2>
+    <p class="lede">Each round is tied to one future Bitcoin block. Buy tickets until three blocks before it. When that block is buried under six more, its hash picks the winner and the pot pays out on Solana.</p>
+
+    <div class="round-grid">
+      <div class="card">
+        <div class="r-top">
+          <div>
+            <div class="r-title">Round <span id="rH">975,418</span></div>
+            <div class="sample" style="margin-top:6px">Decided by Bitcoin block <b id="rH2">975,418</b></div>
+          </div>
+          <div class="status" id="rStatus" role="status">Tickets on sale</div>
+        </div>
+        <div class="track" id="track" style="--n:12"></div>
+        <div class="legend">
+          <span><i style="background:#3a2408;box-shadow:inset 0 0 0 1px #6b4310"></i>mined</span>
+          <span><i style="box-shadow:inset 0 0 0 1px var(--frost)"></i>sales close</span>
+          <span><i style="box-shadow:inset 0 0 0 2px var(--btc)"></i>the deciding block</span>
+          <span id="rCountdown" style="color:var(--ink);font-weight:600"></span>
+        </div>
+        <div class="big3">
+          <div class="pot"><small>Pot</small><b id="rPot">0 SOL</b></div>
+          <div><small>Tickets sold</small><b id="rTickets">0</b></div>
+          <div><small>Your tickets</small><b id="rMine">0</b></div>
+        </div>
+        <div class="capbar">
+          <div class="bar"><div class="fill" id="capFill"></div></div>
+          <div class="row"><span>Safety cap <b class="mono" id="capTxt">390 SOL</b>: a quarter of one Bitcoin block reward</span><a href="#rigged">why a cap?</a></div>
+        </div>
+        <div class="demo-ctl">
+          <button class="btn btn-ghost" id="mineBtn" type="button">Mine the next block now</button>
+          <span>Demo control. On mainnet nobody can do this, which is the whole point.</span>
+        </div>
+      </div>
+
+      <div class="card buy">
+        <h3>Buy tickets</h3>
+        <p style="color:var(--dim);font-size:15px;margin:0">0.01 SOL each. Every ticket is one equal chance.</p>
+        <div class="qty">
+          <button type="button" id="qMinus" aria-label="One fewer ticket">−</button>
+          <input id="qty" type="number" inputmode="numeric" min="1" max="5000" value="10" aria-label="Number of tickets">
+          <button type="button" id="qPlus" aria-label="One more ticket">+</button>
+        </div>
+        <div class="presets"><button type="button" data-q="1">1</button><button type="button" data-q="10">10</button><button type="button" data-q="50">50</button><button type="button" data-q="250">250</button></div>
+        <div class="cost"><span style="color:var(--dim)">Total</span><b id="cost">0.10 SOL</b></div>
+        <button class="btn btn-hot" id="buyBtn" type="button">Connect wallet to play</button>
+        <div class="odds" id="odds">Your odds update as other people buy.</div>
+        <div class="mine">
+          <div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><b>Your entries</b><span class="mono" id="bal" style="color:var(--dim)">—</span></div>
+          <ul id="myList"><li style="color:var(--mute);font-family:var(--sans)">No tickets yet.</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how" style="background:var(--night2)">
+  <div class="wrap">
+    <div class="kicker">How it works</div>
+    <h2>Four steps. No one in the middle.</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="18" width="44" height="30" rx="5" fill="#16131d" stroke="#8fd0ff" stroke-width="2"/><path d="M10 28h44" stroke="#8fd0ff" stroke-width="2"/><rect x="18" y="36" width="12" height="6" rx="2" fill="#8fd0ff"/></svg>
+        <h3>Pick a block</h3><p>Each round points at a Bitcoin block that doesn’t exist yet, about an hour away.</p></div>
+      <div class="step"><span class="n">2</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 22h36v8a5 5 0 0 0 0 10v8H14v-8a5 5 0 0 0 0-10z" fill="#f7931a"/><path d="M28 22v26" stroke="#07060a" stroke-width="2" stroke-dasharray="3 3"/></svg>
+        <h3>Buy tickets</h3><p>Pay in SOL. Sales stop three blocks early, so nobody can buy after seeing the answer.</p></div>
+      <div class="step"><span class="n">3</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="12" width="28" height="28" rx="4" fill="#ffc94d" transform="rotate(12 32 26)"/><path d="M22 50h20" stroke="#ffc94d" stroke-width="3" stroke-linecap="round"/><path d="M26 56h12" stroke="#f7931a" stroke-width="3" stroke-linecap="round"/></svg>
+        <h3>Bitcoin rolls</h3><p>Miners worldwide burn electricity to find the block. Its hash is a number nobody could predict.</p></div>
+      <div class="step"><span class="n">4</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="20" fill="none" stroke="#8fd0ff" stroke-width="2"/><path d="M23 33l6 6 13-14" fill="none" stroke="#ffc94d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Solana pays</h3><p>Our program checks the block’s proof-of-work itself, does hash mod tickets, and pays the winner.</p></div>
+    </div>
+    <p class="sample" style="margin-top:24px">How Solana “sees” Bitcoin: anyone can post Bitcoin block headers (80 bytes each) to the HASHPOT program. It checks each one is chained to the last and carries real proof-of-work, and pays the poster a small tip. No oracle, no company server, no admin key in the draw.</p>
+  </div>
+</section>
+
+<section class="band verify" id="verify">
+  <div class="wrap">
+    <div class="kicker">Watch the draw</div>
+    <h2>Don’t trust us. Check the block.</h2>
+    <p class="lede">Pick a real Bitcoin block and a number of tickets. Your browser does exactly what the Solana program does, step by step. Then look the block up on any explorer: same hash, same winner.</p>
+    <div class="vctl">
+      <label class="f" for="vBlock">Real Bitcoin block
+        <select id="vBlock"></select>
+      </label>
+      <label class="f" for="vN">Tickets sold
+        <input id="vN" type="number" min="1" max="100000000" value="4812" inputmode="numeric">
+      </label>
+      <button class="btn btn-hot" id="vRun" type="button">Run the draw</button>
+    </div>
+    <div class="vsteps" id="vsteps">
+      <div class="vs" id="vs1"><div class="num">1</div><div>
+        <h3>The block header</h3><p>Every Bitcoin block starts with 80 bytes. This is what relayers post to Solana.</p>
+        <div class="hexbox" id="vHeader">…</div>
+        <div class="fields" id="vFields"></div></div></div>
+      <div class="vs" id="vs2"><div class="num">2</div><div>
+        <h3>SHA-256, twice</h3><p>Scramble the 80 bytes with SHA-256, then scramble the result again. Flip the byte order and you get the block hash explorers show.</p>
+        <div class="hexbox"><span style="color:var(--mute)">first pass&nbsp;&nbsp;</span><span id="vH1">…</span><br><span style="color:var(--mute)">second pass </span><span id="vH2">…</span><br><span style="color:var(--mute)">block hash&nbsp;&nbsp;</span><span id="vHash" style="color:var(--gold)">…</span></div></div></div>
+      <div class="vs" id="vs3"><div class="num">3</div><div>
+        <h3>Proof of work</h3><p>The hash must be lower than the target written in the header. That’s what miners spend billions to find. No valid hash, no block.</p>
+        <div class="hexbox"><span style="color:var(--mute)">hash&nbsp;&nbsp;&nbsp;</span><span id="vCmpH">…</span><br><span style="color:var(--mute)">target </span><span id="vCmpT">…</span></div>
+        <div class="check" id="vPow"></div></div></div>
+      <div class="vs" id="vs4"><div class="num">4</div><div>
+        <h3>Hash mod tickets</h3><p>Read the hash as one giant number. Divide by the number of tickets. The remainder is the winning ticket.</p>
+        <div class="math" id="vMod">…</div></div></div>
+      <div class="vs" id="vs5"><div class="num">5</div><div>
+        <h3>The winner</h3><p>Every purchase owns a range of ticket numbers. Whoever holds the range wins, and the program pays them.</p>
+        <div class="math" id="vWin">…</div>
+        <p style="margin:12px 0 0;font-size:15px"><a id="vLink" href="https://mempool.space/">Look this block up on mempool.space</a></p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band rig" id="rigged">
+  <div class="wrap">
+    <div class="kicker">Can it be rigged?</div>
+    <h2>Rigging it costs more than you’d win.</h2>
+    <p class="lede">Only one person can ever influence a Bitcoin hash: the miner who just found the block. They can’t choose the hash. Their only move is to throw the block away and hope the next one picks them. Throwing a block away means losing its reward. So we keep the pot smaller than that reward.</p>
+    <div class="rig-grid">
+      <div class="card">
+        <div class="ineq"><span class="a">Your share × pot</span> &lt; <span class="b">block reward</span></div>
+        <p style="color:var(--dim)">A cheating miner gives up a sure <b style="color:var(--btc)">3.125 BTC + fees</b> for a chance at the pot. Move the sliders and see when it would ever pay.</p>
+        <div class="sl"><div class="row"><label for="sPot">Pot size</label><b id="oPot">390 SOL</b></div><input id="sPot" type="range" min="10" max="3000" step="10" value="390"></div>
+        <div class="sl"><div class="row"><label for="sShare">Cheater owns this share of tickets</label><b id="oShare">100%</b></div><input id="sShare" type="range" min="1" max="100" value="100"></div>
+        <div class="sl"><div class="row"><label for="sBtc">Bitcoin price (sample)</label><b id="oBtc">$100,000</b></div><input id="sBtc" type="range" min="20000" max="300000" step="5000" value="100000"></div>
+        <div class="sl"><div class="row"><label for="sSol">SOL price (sample)</label><b id="oSol">$200</b></div><input id="sSol" type="range" min="20" max="1000" step="5" value="200"></div>
+      </div>
+      <div class="card">
+        <div class="vs-bars">
+          <div class="vbar"><small><span>Best case for the cheater</span><b id="bGain">$0</b></small><div class="bar"><i id="bGainI" style="background:linear-gradient(90deg,#4f9fd6,var(--frost))"></i></div></div>
+          <div class="vbar"><small><span>What they throw away (3.155 BTC)</span><b id="bCost">$0</b></small><div class="bar"><i id="bCostI" style="background:linear-gradient(90deg,var(--btc),var(--gold))"></i></div></div>
+        </div>
+        <div class="verdict" id="verdict">Cheating loses money</div>
+        <p style="color:var(--dim);margin-top:16px;font-size:15px">HASHPOT’s rule: the pot is capped at about <b style="color:var(--ink)">a quarter</b> of one block reward. Even a miner who owns every single ticket loses three quarters of a block by cheating. When a round hits the cap it sells out and the next round opens. Spare money rolls into future rounds instead of making one pot too tempting. Each Bitcoin block decides one round at most.</p>
+        <p class="sample">Fees assumed at 0.03 BTC per block. The cap is reset by the team as prices move (see the launch checklist).</p>
+      </div>
+    </div>
+    <div class="attacks">
+      <div><h3>“What if the relay lags?”</h3><p>Sales close three blocks before the deciding block. They also pause by themselves if the newest relayed block is more than 45 minutes old, so a lazy relay can’t leave the door open. Anyone can relay, and they get paid to.</p></div>
+      <div><h3>“What if Bitcoin reorgs?”</h3><p>The program always follows the chain with the most work, just like Bitcoin nodes. The draw waits for six confirmations, the same depth exchanges trust for deposits.</p></div>
+      <div><h3>“What if you, the team, cheat?”</h3><p>The draw has no admin input. The math is public and runs on Solana. The team can pause sales and change prices and caps, but never pick a winner. Before launch, upgrade rights move to a public multisig with a time delay.</p></div>
+      <div><h3>“Can someone fake a block?”</h3><p>A fake block needs real proof-of-work at today’s difficulty: billions of dollars of machines running for ten minutes. Every header is checked on chain against Bitcoin’s own difficulty rules.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="history" style="background:var(--night2)">
+  <div class="wrap two">
+    <div>
+      <div class="kicker">Past draws · sample</div>
+      <h2>Every winner, with receipts.</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Block</th><th>Block hash</th><th>Tickets</th><th>Winning #</th><th>Pot</th><th>Winner</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table></div>
+      <p class="sample">Sample history. Block hashes in this table are made up for the demo; the hashes in “Watch the draw” are real.</p>
+    </div>
+    <div>
+      <div class="kicker">Relayer leaderboard · sample</div>
+      <h2>The people feeding Bitcoin to Solana.</h2>
+      <div class="card" style="margin-top:28px" id="lb"></div>
+      <pre aria-label="Run a relayer">npm i &amp;&amp; npx ts-node relayer/relay.ts \
+  --rpc https://api.devnet.solana.com \
+  --keypair ~/.config/solana/id.json</pre>
+      <p class="sample">Relayers earn a small SOL tip for each new Bitcoin block they post first.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band token" id="token">
+  <div class="wrap">
+    <div class="kicker">$HASH</div>
+    <h2>Every pot burns a little $HASH.</h2>
+    <p class="lede">The token is simple. Part of every pot buys $HASH on the open market and burns it. Holders get free tickets each round. That’s it.</p>
+    <div class="split" aria-label="Where each pot goes">
+      <div style="flex:90;background:linear-gradient(90deg,#ffc94d,#ffd978)">90% to the winner</div>
+      <div style="flex:5;background:var(--btc)"></div>
+      <div style="flex:3;background:var(--frost)"></div>
+      <div style="flex:2;background:#c9a3ff"></div>
+    </div>
+    <div class="split-legend">
+      <div style="border-color:var(--gold)"><b>90%</b><p>Goes to the winner, paid by the program the moment the draw lands.</p></div>
+      <div style="border-color:var(--btc)"><b>5%</b><p>Buys $HASH and burns it. Supply only goes down.</p></div>
+      <div style="border-color:var(--frost)"><b>3%</b><p>Rolls into future pots and mega rounds. Never withdrawable.</p></div>
+      <div style="border-color:#c9a3ff"><b>2%</b><p>Treasury: relayer tips, draw tips, audits, running costs.</p></div>
+    </div>
+    <div class="tok-grid">
+      <div class="card">
+        <h3>Supply: 1,000,000,000 $HASH</h3>
+        <p style="color:var(--dim);font-size:15px">Fixed. No minting after launch.</p>
+        <div class="alloc" id="alloc"></div>
+      </div>
+      <div class="card">
+        <h3>What holding gets you</h3>
+        <ul class="ticks">
+          <li>Free tickets every round: hold 1,000,000 $HASH, get one free ticket per round. The treasury pays for them, so other players’ odds are never quietly diluted.</li>
+          <li>A ticket multiplier on mega rounds, up to 2×, scaled by how long you’ve held.</li>
+          <li>A vote on the pot cap, fee split and new games once governance switches on.</li>
+        </ul>
+        <h3 style="margin-top:24px">Straight talk</h3>
+        <ul class="ticks risk">
+          <li>$HASH is not a share of profits, a dividend or an investment. Its price can go to zero.</li>
+          <li>The buyback depends on people playing. No players, no burn.</li>
+          <li>Free tickets and multipliers come later (phase 2). They aren’t in the program yet.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq" style="background:var(--night)">
+  <div class="wrap">
+    <div class="kicker">FAQ</div>
+    <h2>Questions, answered plainly.</h2>
+    <div class="faq-grid" id="faqList"></div>
+  </div>
+</section>
+
+<section class="band" id="roadmap" style="background:var(--night2)">
+  <div class="wrap">
+    <div class="kicker">Roadmap</div>
+    <h2>From demo to the real thing.</h2>
+    <div class="road" id="roadList"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#top">HASHPOT</a>
+      <p style="margin-top:12px">Launches on Solana. Rolled by Bitcoin. From the team behind Satblink and Graduate.</p>
+      <p>This page is a demo. Nothing here is live.</p>
+    </div>
+    <div class="legal">
+      <div class="age">18+</div>
+      <p><b>Lotteries and games of chance are regulated or banned in many countries.</b> HASHPOT is only for adults (18+, or older where your law says so) in places where taking part is legal. It will block regions where it isn’t allowed, but it’s on you to check your local law before you play.</p>
+      <p>Only play with money you can afford to lose. Most tickets lose. The expected value of a ticket is less than its price because 10% of each pot goes to burns, rollovers and the treasury.</p>
+      <p>Smart contracts can have bugs. The program has not been audited yet. Nothing on this page is financial, legal or tax advice. $HASH is a utility token with no promise of value.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>n.toLocaleString('en-US');
+const sol=n=>(n>=100?fmt(Math.round(n)):n.toFixed(2))+' SOL';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+
+/* ---------- SHA-256 (sync, tiny) ---------- */
+const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(msg){
+  const l=msg.length,nb=((l+9+63)>>6)<<6,m=new Uint8Array(nb);m.set(msg);m[l]=0x80;
+  const dv=new DataView(m.buffer);dv.setUint32(nb-4,l*8);
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]),W=new Uint32Array(64);
+  const r=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<nb;o+=64){
+    for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^(a>>>3))+W[i-7]+(r(b,17)^r(b,19)^(b>>>10)))>>>0}
+    let [a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])>>>0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}
+    H[0]+=a;H[1]+=b;H[2]+=c;H[3]+=d;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h;
+  }
+  const out=new Uint8Array(32),ov=new DataView(out.buffer);H.forEach((v,i)=>ov.setUint32(i*4,v));return out;
+}
+const toHex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+const fromHex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const rev=b=>Uint8Array.from(b).reverse();
+
+/* ---------- toast ---------- */
+let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---------- demo state ---------- */
+const PRICE=0.01,CAP=390,LEAD=6,CLOSE=3,CONF=6,BLOCK_MS=30000;
+const names=['satoshi_fan.sol','7xQp…f3Kd','moonmath.sol','Bq2T…9wLa','frostbyte.sol','H4ck…7nPz','orangepill.sol','3vRm…Aa1c','gm_miner.sol','Ck8u…Lq2e','dice.sol','9sYt…Wb4r'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function sampleHash(){let s='0000000000000000000';const z=s.length;s+='123456789abcdef'[Math.floor(Math.random()*15)];while(s.length<64)s+='0123456789abcdef'[Math.floor(Math.random()*16)];return s}
+const S={tip:975412,round:null,wallet:null,history:[],relayers:[]};
+function newRound(){
+  const H=S.tip+LEAD;
+  const seed=+(2+Math.random()*3).toFixed(2);
+  S.round={H,entries:[],tickets:0,seed,pot:seed,status:'open',winner:null};
+  // other players already in
+  const n=4+Math.floor(Math.random()*5);for(let i=0;i<n;i++)addEntry(pick(names),20+Math.floor(Math.random()*600),false);
+  renderRound();
+}
+function addEntry(who,count,mine){
+  const r=S.round;const room=Math.floor((CAP-r.pot)/PRICE+1e-6);count=Math.min(count,room);if(count<=0)return 0;
+  r.entries.push({who,first:r.tickets,count,mine});r.tickets+=count;r.pot=+(r.pot+count*PRICE).toFixed(2);return count;
+}
+function stage(){const r=S.round;if(r.status!=='open')return r.status;if(S.tip>=r.H-CLOSE)return 'closed';return 'open'}
+
+/* history + relayers seed */
+(function seed(){
+  let h=975411;
+  for(let i=0;i<7;i++){const n=2000+Math.floor(Math.random()*9000),hash=sampleHash(),w=Number(BigInt('0x'+hash)%BigInt(n));S.history.push({H:h-i*7,hash,tickets:n,w,pot:+(n*PRICE*1.03).toFixed(2),who:pick(names)})}
+  const rel=[['frostbyte.sol','Fr0s…Byt3'],['relay-bot-01','Rly1…0x9a'],['orangepill.sol','0rng…P1ll'],['blockwatcher','Bw7c…k2Qe'],['gm_miner.sol','Gm9n…3rTs']];
+  let base=4200;S.relayers=rel.map(([n,a],i)=>{const c=Math.round(base/(1+i*.7));return{n,a,c,tip:+(c*0.0005).toFixed(2)}});
+})();
+
+/* ---------- render ---------- */
+function renderRound(){
+  const r=S.round,st=stage();
+  $('rH').textContent=fmt(r.H);$('rH2').textContent=fmt(r.H);
+  const from=r.H-LEAD-1,to=r.H+CONF-1,n=to-from+1;
+  const tr=$('track');tr.style.setProperty('--n',n);
+  let html='';
+  for(let h=from;h<=to;h++){
+    const cls=['pip'];if(h<=S.tip)cls.push('mined');if(h===r.H)cls.push('target');if(h===r.H-CLOSE)cls.push('close');
+    const tag=h===r.H?'DRAW':h===r.H-CLOSE?'CLOSE':h===to?'PAY':'';
+    html+=`<div class="${cls.join(' ')}" title="Block ${fmt(h)}">${tag?`<span class="tag">${tag}</span>`:''}${String(h).slice(-2)}</div>`;
+  }
+  tr.innerHTML=html;
+  const s=$('rStatus');s.className='status';
+  let cd;
+  if(st==='open'){s.textContent='Tickets on sale';cd=`Sales close in ${r.H-CLOSE-S.tip} block${r.H-CLOSE-S.tip===1?'':'s'}`}
+  else if(st==='closed'){s.classList.add('closed');s.textContent=S.tip<r.H?'Sales closed · waiting for the block':'Block found · waiting for 6 confirmations';cd=S.tip<r.H?`Deciding block in ${r.H-S.tip}`:`${to-S.tip} more to go`}
+  else {s.classList.add('draw');s.textContent='Drawn';cd='Next round opening'}
+  $('rCountdown').textContent=cd;
+  $('rPot').textContent=sol(r.pot);$('rTickets').textContent=fmt(r.tickets);
+  const mine=r.entries.filter(e=>e.mine).reduce((a,e)=>a+e.count,0);$('rMine').textContent=fmt(mine);
+  $('capFill').style.width=Math.min(100,r.pot/CAP*100)+'%';$('capTxt').textContent=CAP+' SOL';
+  $('hsTip').textContent=fmt(S.tip);$('hsPot').textContent=sol(r.pot);$('hsNext').textContent=Math.max(0,r.H-S.tip);
+  const odds=mine?`Your odds: ${(mine/r.tickets*100).toFixed(2)}%, about 1 in ${fmt(Math.max(1,Math.round(r.tickets/mine)))}.`:'Your odds update as other people buy.';
+  $('odds').textContent=odds;
+  const ul=$('myList'),mineE=r.entries.filter(e=>e.mine);
+  ul.innerHTML=mineE.length?mineE.map(e=>`<li><span>#${fmt(e.first)}–#${fmt(e.first+e.count-1)}</span><span>${e.count} ticket${e.count>1?'s':''}</span></li>`).join(''):'<li style="color:var(--mute);font-family:var(--sans)">No tickets yet.</li>';
+  $('bal').textContent=S.wallet?S.wallet.bal.toFixed(2)+' SOL':'—';
+  updateBuy();
+}
+function updateBuy(){
+  const q=Math.max(1,Math.min(5000,parseInt($('qty').value)||1));
+  $('cost').textContent=(q*PRICE).toFixed(2)+' SOL';
+  const b=$('buyBtn'),st=stage();
+  if(!S.wallet){b.textContent='Connect wallet to play';b.disabled=false}
+  else if(st!=='open'){b.textContent='Sales closed for this round';b.disabled=true}
+  else if(S.round.pot+PRICE>CAP+1e-9){b.textContent='Sold out · next round soon';b.disabled=true}
+  else {b.textContent=`Buy ${fmt(q)} ticket${q>1?'s':''}`;b.disabled=false}
+}
+function renderHistory(){
+  $('histBody').innerHTML=S.history.slice(0,8).map(d=>`<tr><td class="mono">${fmt(d.H)}</td><td class="mono" title="${d.hash}">${d.hash.slice(0,6)}…${d.hash.slice(-8)}</td><td>${fmt(d.tickets)}</td><td class="mono">#${fmt(d.w)}</td><td>${sol(d.pot)}</td><td>${d.you?'<span class="you">You</span>':esc(d.who)}</td></tr>`).join('');
+}
+function renderLB(){
+  const max=S.relayers[0].c;
+  $('lb').innerHTML=S.relayers.map((r,i)=>`<div class="lb-row"><span class="rk">${i+1}</span><div class="nm">${esc(r.n)}<small>${esc(r.a)} · ${fmt(r.c)} headers</small><div class="hb" style="width:${(r.c/max*100).toFixed(0)}%"></div></div><span class="tip">${r.tip.toFixed(2)} SOL<br><span style="color:var(--mute)">tips</span></span></div>`).join('');
+}
+
+/* ---------- wallet + buy ---------- */
+$('walletBtn').onclick=()=>{
+  if(S.wallet){S.wallet=null;$('walletBtn').textContent='Connect wallet';toast('Demo wallet disconnected');}
+  else{S.wallet={addr:'DeMo…'+Math.random().toString(36).slice(2,6),bal:5};$('walletBtn').textContent=S.wallet.addr+' · demo';toast('Demo wallet connected with 5 pretend SOL')}
+  renderRound();
+};
+$('buyBtn').onclick=()=>{
+  if(!S.wallet){$('walletBtn').click();return}
+  const q=Math.max(1,Math.min(5000,parseInt($('qty').value)||1)),cost=q*PRICE;
+  if(stage()!=='open')return;
+  if(cost>S.wallet.bal+1e-9){toast('Not enough pretend SOL in the demo wallet');return}
+  const got=addEntry('You',q,true);
+  if(!got){toast('Round is sold out at the safety cap');return}
+  S.wallet.bal-=got*PRICE;renderRound();
+  toast(got<q?`Bought ${got}: the round hit its safety cap`:`Bought ${fmt(got)} ticket${got>1?'s':''} for ${(got*PRICE).toFixed(2)} SOL (demo)`);
+};
+$('qty').oninput=updateBuy;
+$('qMinus').onclick=()=>{$('qty').value=Math.max(1,(parseInt($('qty').value)||1)-1);updateBuy()};
+$('qPlus').onclick=()=>{$('qty').value=Math.min(5000,(parseInt($('qty').value)||1)+1);updateBuy()};
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{$('qty').value=b.dataset.q;updateBuy()});
+
+/* ---------- block clock ---------- */
+let blockTimer,busy=false;
+function scheduleBlock(){clearTimeout(blockTimer);blockTimer=setTimeout(mineBlock,BLOCK_MS)}
+async function mineBlock(){
+  if(busy)return;busy=true;
+  S.tip++;const hash=sampleHash();
+  const rl=pick(S.relayers);rl.c++;rl.tip=+(rl.tip+0.0005).toFixed(4);S.relayers.sort((a,b)=>b.c-a.c);renderLB();
+  const r=S.round;
+  if(r.status==='open'&&S.tip===r.H)r.hash=hash;
+  renderRound();
+  await heroBlock(S.tip,hash,null);
+  if(r.status==='open'&&S.tip>=r.H+CONF-1){
+    const w=Number(BigInt('0x'+r.hash)%BigInt(r.tickets));
+    const e=r.entries.find(e=>w>=e.first&&w<e.first+e.count);
+    const payout=+(r.pot*0.9).toFixed(2);
+    r.status='drawn';renderRound();
+    await heroBlock(r.H,r.hash,{n:r.tickets,w,who:e.mine?'You':e.who,payout});
+    S.history.unshift({H:r.H,hash:r.hash,tickets:r.tickets,w,pot:r.pot,who:e.who,you:e.mine});renderHistory();
+    if(e.mine){S.wallet&&(S.wallet.bal+=payout);toast(`You won ${payout} pretend SOL!`)}else toast(`Block ${fmt(r.H)} picked ticket #${fmt(w)}. Winner: ${e.who}`);
+    newRound();
+  }
+  busy=false;scheduleBlock();
+}
+$('mineBtn').onclick=()=>{if(!busy)mineBlock()};
+// other players keep buying
+setInterval(()=>{if(stage()==='open'&&Math.random()<.6){addEntry(pick(names),1+Math.floor(Math.random()*120),false);renderRound()}},4000);
+
+/* ---------- hero machine ---------- */
+const reels=$('reels');reels.innerHTML=Array.from({length:64},()=>'<div class="reel">0</div>').join('');
+const cells=[...reels.children];
+let gl=null;
+async function heroBlock(height,hash,draw){
+  $('mouthLabel').textContent=draw?`Drawing round ${fmt(height)}`:`Block ${fmt(height)} relayed`;
+  $('cssBlockH').textContent=fmt(height);
+  $('scrH').textContent=fmt(height);
+  $('scrState').textContent=draw?'the deciding block':'double SHA-256';
+  if(!draw){$('ticket').classList.add('off');$('modN').textContent='—';$('modW').textContent='—';$('tkNum').textContent='#—';$('tkT1').textContent='Next draw at block '+fmt(S.round.H);$('tkT2').textContent=`${Math.max(0,S.round.H+CONF-1-S.tip)} blocks to go · ${fmt(S.round.tickets)} tickets in`}
+  await dropBlock();
+  await spinTo(hash);
+  if(draw){
+    $('modN').textContent=fmt(draw.n);await sleep(500);
+    $('modW').textContent='#'+fmt(draw.w);await sleep(400);
+    $('tkNum').textContent='#'+fmt(draw.w);$('tkT1').textContent=draw.who==='You'?'You won!':'Winner drawn by Bitcoin';
+    $('tkT2').textContent=`${draw.who} · paid ${draw.payout} SOL on Solana`;
+    $('ticket').classList.remove('off');
+  }
+}
+function dropBlock(){
+  if(RM)return Promise.resolve();
+  if(gl)return gl.drop();
+  const b=$('cssBlock');
+  return new Promise(res=>{const a=b.animate([{transform:'translateY(-120px) rotate(-20deg)',opacity:0},{transform:'translateY(40px) rotate(8deg)',opacity:1,offset:.6},{transform:'translateY(150px) rotate(0) scale(.4)',opacity:0}],{duration:1400,easing:'cubic-bezier(.3,.6,.4,1)'});a.onfinish=res;a.oncancel=res});
+}
+function spinTo(hash){
+  const hx='0123456789abcdef';
+  if(RM){cells.forEach((c,i)=>{c.textContent=hash[i];c.className='reel lock'+(hash[i]==='0'?' zero':'')});return Promise.resolve()}
+  cells.forEach(c=>c.className='reel spin');
+  return new Promise(res=>{
+    const t0=performance.now(),dur=1600,per=22;
+    function f(t){
+      const el=t-t0;let done=true;
+      cells.forEach((c,i)=>{
+        const stop=dur*.35+i*per;
+        if(el<stop){c.textContent=hx[(Math.random()*16)|0];done=false}
+        else if(!c.classList.contains('lock')){c.textContent=hash[i];c.className='reel lock'+(hash[i]==='0'?' zero':'')}
+      });
+      done?res():requestAnimationFrame(f);
+    }
+    requestAnimationFrame(f);
+  });
+}
+
+/* three.js scene: a glowing block falls into the machine, a chain drifts behind */
+function initGL(){
+  try{
+    if(!window.THREE)return null;
+    const cv=$('heroGL');
+    const probe=document.createElement('canvas');
+    if(!(probe.getContext('webgl')||probe.getContext('experimental-webgl')))return null;
+    const T=THREE,ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+    ren.setPixelRatio(Math.min(2,devicePixelRatio||1));
+    const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);cam.position.set(0,1,6.2);cam.lookAt(0,.5,0);
+    scene.add(new T.AmbientLight(0x554466,.9));
+    const key=new T.DirectionalLight(0xffd59a,1.3);key.position.set(3,5,4);scene.add(key);
+    const rim=new T.PointLight(0x8fd0ff,1.2,20);rim.position.set(-4,2,-2);scene.add(rim);
+    // face texture
+    const tc=document.createElement('canvas');tc.width=tc.height=256;const x=tc.getContext('2d');
+    const gr=x.createLinearGradient(0,0,256,256);gr.addColorStop(0,'#ffcf5c');gr.addColorStop(.6,'#f7931a');gr.addColorStop(1,'#a85800');x.fillStyle=gr;x.fillRect(0,0,256,256);
+    x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=6;x.strokeRect(10,10,236,236);
+    x.fillStyle='rgba(40,20,0,.55)';x.font='bold 17px monospace';for(let r=0;r<8;r++)x.fillText(sampleHash().slice(r*8%56,r*8%56+16),24,52+r*24);
+    x.fillStyle='#2a1500';x.font='900 46px sans-serif';x.fillText('₿',100,150);
+    const tex=new T.CanvasTexture(tc);
+    const block=new T.Mesh(new T.BoxGeometry(1.8,1.8,1.8),new T.MeshStandardMaterial({map:tex,metalness:.35,roughness:.35,emissive:0x3a1a00}));
+    scene.add(block);
+    const edges=new T.LineSegments(new T.EdgesGeometry(block.geometry),new T.LineBasicMaterial({color:0xffe08a}));block.add(edges);
+    // drifting chain
+    const chain=new T.Group();
+    for(let i=0;i<9;i++){const m=new T.Mesh(new T.BoxGeometry(.7,.7,.7),new T.MeshStandardMaterial({color:0x2a2333,metalness:.4,roughness:.6,emissive:0x0b0a10}));m.position.set(-8+i*2,2.4,-5);m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry),new T.LineBasicMaterial({color:0x8fd0ff,transparent:true,opacity:.35})));chain.add(m)}
+    scene.add(chain);
+    const pg=new T.BufferGeometry(),pn=260,pp=new Float32Array(pn*3);for(let i=0;i<pn;i++){pp[i*3]=(Math.random()-.5)*20;pp[i*3+1]=(Math.random()-.2)*8;pp[i*3+2]=-Math.random()*10}
+    pg.setAttribute('position',new T.BufferAttribute(pp,3));
+    const pts=new T.Points(pg,new T.PointsMaterial({color:0x8fd0ff,size:.05,transparent:true,opacity:.6}));scene.add(pts);
+    let fall=null,vis=true;
+    const io=new IntersectionObserver(([e])=>{vis=e.isIntersecting});io.observe(cv);
+    function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+    const ro=new ResizeObserver(size);ro.observe(cv);size();
+    block.position.y=5;
+    function frame(t){
+      requestAnimationFrame(frame);if(!vis)return;
+      chain.position.x=((t*.0004)%2);
+      pts.rotation.y=t*.00003;
+      if(fall){const p=Math.min(1,(t-fall.t0)/fall.d);
+        if(p<.55){const q=p/.55;block.position.y=4.5-4.5*(q*q);block.scale.setScalar(1)}
+        else if(p<.75){const q=(p-.55)/.2;block.position.y=Math.sin(q*Math.PI)*.35}
+        else{const q=(p-.75)/.25;block.position.y=-q*2.4;block.scale.setScalar(1-q*.7)}
+        block.rotation.x+=.02;block.rotation.y+=.035;
+        if(p>=1){const r=fall.res;fall=null;block.position.y=5;r()}
+      }else{block.rotation.y+=.01}
+      ren.render(scene,cam);
+    }
+    requestAnimationFrame(frame);
+    return{drop:()=>new Promise(res=>{fall={t0:performance.now(),d:1500,res}})};
+  }catch(e){return null}
+}
+gl=RM?null:initGL();
+if(!gl)document.documentElement.classList.add('no-gl');
+
+/* ---------- verifier (REAL headers) ---------- */
+const REAL=[
+  {h:878976,x:'0080cb2a84fa5fcdb3c448a0dc7f38c6a7e55f1261fcec2f0b6d00000000000000000000a2282f81592e007e389fa35ed4a9f5559c2ebf12fa76b54f0316668dcba6d961af1f8467618c02178c74d981',note:'January 2025'},
+  {h:870912,x:'00400120cf64d36a1cc69a0c28353dd122b987da0cce1a66f326000000000000000000005889e289fd6d4ad636c6a1cd8138c6b6e6f4475e706b01455545559c83cf172ea4a63b6770c00217063bb1cd',note:'November 2024'},
+  {h:481829,x:'02000020230f7191cfa5c630dc171288b37336cb22d561b41e33bc0000000000000000008dc5b66144b35ae39736bd6e4c449ea3a1ea810b0bcdd87eafc7cae27b696ff05d489e59e93c01180333639c',note:'August 2017'},
+  {h:32256,x:'010000004b0360d834a330ec7833e30e1f523ee05a0793361e29a73421964f980000000027b64a020af294e903feed93768705336a20090612a043f47af462a2f5e5b564f8ee3a4b6ad8001dd3a43707',note:'first difficulty jump, 2009'},
+  {h:0,x:'0100000000000000000000000000000000000000000000000000000000000000000000003ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4a29ab5f49ffff001d1dac2b7c',note:'the genesis block'}
+];
+$('vBlock').innerHTML=REAL.map((b,i)=>`<option value="${i}">Block ${fmt(b.h)} · ${b.note}</option>`).join('');
+const le32=(b,o)=>b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24)>>>0;
+function targetHex(bits){const e=bits>>>24,m=bits&0x7fffff;let t=BigInt(m)*(1n<<BigInt(8*(e-3)));return t.toString(16).padStart(64,'0')}
+function sampleEntries(n,w){
+  // sample ticket ranges around the winning ticket for illustration
+  const owners=['7xQp…f3Kd','moonmath.sol','Bq2T…9wLa','frostbyte.sol','H4ck…7nPz'];
+  const size=Math.max(1,Math.round(n/37));const start=Math.max(0,Math.min(n-size,w-Math.floor(size*.4)));
+  return {start,end:start+size-1,who:owners[w%owners.length]};
+}
+let vRun=0;
+async function runVerify(){
+  const id=++vRun,b=REAL[$('vBlock').value],raw=fromHex(b.x);
+  let n=parseInt($('vN').value);if(!(n>=1))n=1;n=Math.min(n,1e8);$('vN').value=n;
+  document.querySelectorAll('.vs').forEach(s=>s.classList.remove('on','ok'));
+  const step=async(i,fn)=>{if(id!==vRun)throw 0;const el=$('vs'+i);el.classList.add('on');fn();await sleep(650);el.classList.add('ok')};
+  try{
+    await step(1,()=>{
+      const p=[[0,4,'f-v'],[4,36,'f-p'],[36,68,'f-m'],[68,72,'f-t'],[72,76,'f-b'],[76,80,'f-n']];
+      $('vHeader').innerHTML=p.map(([a,z,c])=>`<span class="${c}">${toHex(raw.slice(a,z))}</span>`).join('');
+      const time=new Date(le32(raw,68)*1000),bits=le32(raw,72)>>>0;
+      $('vFields').innerHTML=`<span class="f-v">version</span><span class="f-p">previous block</span><span class="f-m">merkle root (all transactions)</span><span class="f-t">time <em>${time.toUTCString().slice(5,22)} UTC</em></span><span class="f-b">difficulty bits <em>0x${bits.toString(16)}</em></span><span class="f-n">nonce <em>${fmt(le32(raw,76)>>>0)}</em></span>`;
+    });
+    const h1=sha256(raw),h2=sha256(h1),hash=toHex(rev(h2));
+    await step(2,()=>{$('vH1').textContent=toHex(h1);$('vH2').textContent=toHex(h2);$('vHash').textContent=hash});
+    const tgt=targetHex(le32(raw,72)>>>0),ok=BigInt('0x'+hash)<=BigInt('0x'+tgt);
+    await step(3,()=>{$('vCmpH').textContent=hash;$('vCmpT').textContent=tgt;
+      const z=hash.match(/^0*/)[0].length;$('vPow').textContent=ok?`✓ Valid: the hash starts with ${z} zeros and is below the target`:'✗ Proof-of-work fails'});
+    const w=BigInt('0x'+hash)%BigInt(n);
+    await step(4,()=>{const big=BigInt('0x'+hash).toString();
+      $('vMod').innerHTML=`<span style="color:var(--dim)">hash as a number</span><br>${big}<br><span style="color:var(--dim)">divided by ${fmt(n)} leaves</span><span class="w">#${fmt(Number(w))}</span>`});
+    await step(5,()=>{const e=sampleEntries(n,Number(w));
+      $('vWin').innerHTML=`Ticket <b style="color:var(--gold)">#${fmt(Number(w))}</b> sits in the range #${fmt(e.start)}–#${fmt(e.end)}, bought by <b>${esc(e.who)}</b>.<br><span style="font-size:13px;color:var(--mute)">Buyer and range are sample data. The hash and the math are real.</span>`;
+      $('vLink').href='https://mempool.space/block/'+hash;$('vLink').textContent=`Look up block ${fmt(b.h)} on mempool.space`});
+  }catch(e){}
+}
+$('vRun').onclick=runVerify;$('vBlock').onchange=runVerify;$('vN').onchange=runVerify;
+
+/* ---------- rigging calculator ---------- */
+function rig(){
+  const pot=+$('sPot').value,share=+$('sShare').value/100,btc=+$('sBtc').value,solp=+$('sSol').value;
+  const R=3.155*btc,gain=pot*solp*share;
+  $('oPot').textContent=fmt(pot)+' SOL';$('oShare').textContent=Math.round(share*100)+'%';$('oBtc').textContent='$'+fmt(btc);$('oSol').textContent='$'+fmt(solp);
+  $('bGain').textContent='$'+fmt(Math.round(gain));$('bCost').textContent='$'+fmt(Math.round(R));
+  const m=Math.max(gain,R);$('bGainI').style.width=(gain/m*100)+'%';$('bCostI').style.width=(R/m*100)+'%';
+  const v=$('verdict');
+  if(gain<R){v.className='verdict';v.textContent=`Cheating loses $${fmt(Math.round(R-gain))}`}
+  else{v.className='verdict bad';v.textContent='Too tempting: HASHPOT never allows a pot this big'}
+}
+['sPot','sShare','sBtc','sSol'].forEach(i=>$(i).oninput=rig);
+
+/* ---------- token allocation, FAQ, roadmap ---------- */
+const alloc=[['Fair launch: anyone can buy from day one',70],['Rewards: relayers, free tickets, mega rounds (released over 24 months)',15],['Team (1-year lock, then 2 years of monthly unlocks)',10],['Liquidity pool',5]];
+$('alloc').innerHTML=alloc.map(([t,p])=>`<div class="r"><div>${t}<div class="bar"><i style="width:${p}%"></i></div></div><b>${p}%</b></div>`).join('');
+const faq=[
+ ['What is HASHPOT, in one line?','A jackpot on Solana where a Bitcoin block hash picks the winner, so the draw can’t be rigged by us or anyone else.'],
+ ['What’s a block hash?','Every ten minutes or so, Bitcoin miners race to find a special number. The winning block gets a fingerprint, its hash, that looks like 00000000000000000002819359a9…. Nobody can predict it before it’s found, and nobody can change it after.'],
+ ['Why not just use a random number generator?','Because someone runs the generator. With HASHPOT the dice are rolled by the most expensive computer network on Earth, and anyone can check the result with a block explorer.'],
+ ['How does Solana know what happened on Bitcoin?','Relayers copy Bitcoin block headers (80 bytes each) onto Solana. Our program re-does Bitcoin’s own checks: the proof-of-work, the link to the previous block, and the difficulty. A fake header fails, every time.'],
+ ['When can I buy, and when is the draw?','A round targets a block about an hour ahead. Sales close three blocks before it. The draw happens once six more blocks are on top, roughly an hour later. Anyone can trigger the draw and earns a small tip for it.'],
+ ['How is the winner paid?','Automatically, in SOL, straight from the program to the wallet that bought the winning ticket. Nobody approves it.'],
+ ['What are the odds?','Your tickets divided by all tickets in the round. Buy 10 of 5,000 and your chance is 1 in 500.'],
+ ['Why is there a cap on the pot?','So that cheating never pays. A miner who throws away a block loses about 3.1 BTC. We keep each pot at about a quarter of that.'],
+ ['What happens if something breaks?','If a round can’t be drawn within about a day, it switches to refunds and everyone can take their SOL back.'],
+ ['Can I play from anywhere?','No. Lotteries are restricted in many countries. You must be an adult where you live and it must be legal there. We block regions where it isn’t.']
+];
+$('faqList').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><div class="a">${a}</div></details>`).join('');
+const road=[
+ ['Phase 0','Demo + devnet',['This site','Light client + rounds on devnet','Open-source relayer'],true],
+ ['Phase 1','Mainnet beta',['Independent audit','Low pot caps, upgrade keys in a multisig','Region blocking and age gate'],false],
+ ['Phase 2','$HASH',['Fair launch','Buyback-and-burn keeper','Free tickets for holders'],false],
+ ['Phase 3','Mega rounds',['Weekly pots fed by rollovers','Still capped under the block reward','Several blocks combined for bigger pots'],false],
+ ['Phase 4','No-loss mode',['Stake SOL, keep your deposit','Only the staking yield is the prize','Bitcoin still picks the winner'],false]
+];
+$('roadList').innerHTML=road.map(([p,t,items,now])=>`<div class="ph${now?' now':''}">${now?'<span class="badge">Now</span>':''}<small>${p}</small><h3>${t}</h3><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
+
+/* ---------- boot ---------- */
+newRound();renderHistory();renderLB();rig();
+// prime the hero with the most recent sample draw
+const last=S.history[0];
+heroBlock(last.H,last.hash,{n:last.tickets,w:last.w,who:last.who,payout:+(last.pot*.9).toFixed(2)});
+scheduleBlock();
+// run the verifier once when it scrolls into view
+const vio=new IntersectionObserver(([e])=>{if(e.isIntersecting){runVerify();vio.disconnect()}},{threshold:.15});vio.observe($('verify'));
+}
+</script>
+</body>
+</html>
