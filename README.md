@@ -1,6 +1,8 @@
 # HASHPOT
 
 **The world's most expensive dice roll.**
+
+Live demo: https://hashpot-web.vercel.app (redeploys automatically on every push to `main`)
 A Solana jackpot whose winner is picked by Bitcoin itself: every Bitcoin block's hash draws the winner, so trillions of dollars of mining power roll the dice and nobody, not even us, can rig it.
 
 ---
